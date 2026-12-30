@@ -5,6 +5,7 @@ export const EMPTY_CANDIDATE = Object.freeze({
   approvalStatus:"unapproved", liveEnabled:false, merchantEligibilityConfirmed:false,
   creatorMarketConfirmed:false, currencies:Object.freeze([]), methods:Object.freeze([]),
   recurring:null, creatorPayouts:null, merchantOfRecord:null,
+  saleCurrency:null, feeCurrency:null, reserveCurrency:null,
   settlementCurrency:null, settlementBusinessDays:null, reserveBasis:null,
   reserveBps:null, reserveReleaseDays:null, processingBps:null, feeTaxBps:null,
   fixedFeeMinor:null, annualFeeMinor:null, annualFeeCurrency:null,
@@ -22,6 +23,10 @@ export function estimateQuote(grossMinor, quote) {
      || ![quote.processingBps,quote.feeTaxBps,quote.reserveBps].every(x=>isAmount(x)&&x<=10000)
      || !isAmount(quote.fixedFeeMinor)||quote.reserveBasis!=="gross")
     throw Object.assign(new Error("QUOTE_DETAILS_REQUIRED"),{code:"QUOTE_DETAILS_REQUIRED"});
+  if(!["CLP","USD","EUR"].includes(quote.saleCurrency)
+    || quote.saleCurrency!==quote.feeCurrency || quote.saleCurrency!==quote.reserveCurrency
+    || quote.saleCurrency!==quote.settlementCurrency)
+    throw Object.assign(new Error("QUOTE_CURRENCY_MISMATCH_OR_UNKNOWN"),{code:"QUOTE_CURRENCY_MISMATCH_OR_UNKNOWN"});
   const netFee=roundBps(grossMinor,quote.processingBps)+quote.fixedFeeMinor;
   if(!isAmount(netFee))throw new Error("FEE_OUT_OF_RANGE");
   const feeTax=roundBps(netFee,quote.feeTaxBps);
@@ -32,7 +37,7 @@ export function estimateQuote(grossMinor, quote) {
   const creatorMinor=roundBps(grossMinor,8000);
   // Annual fees, tax on platform activity, FX, disputes and operational costs
   // remain separate; margin here is not profit. The reserve is NOT a fee.
-  return {grossMinor,creatorMinor,platformGrossMinor:grossMinor-creatorMinor,
+  return {currency:quote.saleCurrency,grossMinor,creatorMinor,platformGrossMinor:grossMinor-creatorMinor,
     feeMinor,feeTaxMinor:feeTax,reserveMinor,platformMarginMinor:grossMinor-creatorMinor-feeMinor,
     estimatedInitialCashMinor:grossMinor-feeMinor-reserveMinor,
     annualFeeMinor:quote.annualFeeMinor??null,annualFeeCurrency:quote.annualFeeCurrency??null,
