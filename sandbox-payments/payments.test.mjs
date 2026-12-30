@@ -263,8 +263,36 @@ test("unapproved quote template stays disabled; unknown fee can't silently becom
 });
 test("generic written quote estimate accounts fee tax and different annual currency separately",()=>{
   const result=estimateQuote(1000000,{...EMPTY_CANDIDATE,processingBps:289,feeTaxBps:1900,
-    fixedFeeMinor:0,reserveBasis:"gross",reserveBps:0,annualFeeMinor:50000,annualFeeCurrency:"EUR"});
+    fixedFeeMinor:0,reserveBasis:"gross",reserveBps:0,annualFeeMinor:50000,annualFeeCurrency:"EUR",
+    saleCurrency:"CLP",feeCurrency:"CLP",reserveCurrency:"CLP",settlementCurrency:"CLP"});
   assert.equal(result.feeMinor,34391);assert.equal(result.platformMarginMinor,165609);
   assert.equal(result.annualFeeMinor,50000);assert.equal(result.annualFeeCurrency,"EUR");
   assert.equal(result.liveEnabled,false);
+});
+
+test("capture and settlement refuse cross-currency accounting until FX explicitly implemented",async()=>{
+  const f=await sample();
+  await rejects(f.capture(f.card,f.attempt,{feeCurrency:"USD"}),"ACCOUNTING_CURRENCY_MISMATCH");
+  await rejects(f.capture(f.card,f.attempt,{reserveCurrency:"EUR"}),"ACCOUNTING_CURRENCY_MISMATCH");
+  await f.capture(f.card,f.attempt);
+  await rejects(f.emit(f.card,f.card.actualEvent(f.attempt.id,"settlement",
+    {settlementMinor:745000,settlementCurrency:"USD"})),"SETTLEMENT_CURRENCY_MISMATCH");
+  assert.equal((await f.inspect()).accounting.availableMinor,0);await f.settle(f.card,f.attempt);
+  await rejects(f.emit(f.card,f.card.actualEvent(f.attempt.id,"reserve_release",
+    {releaseRef:"wrong",releaseMinor:100000,settlementCurrency:"EUR"})),"SETTLEMENT_CURRENCY_MISMATCH");
+});
+test("quote estimate fails closed for mismatched or unknown settlement currencies",()=>{
+  const query={...EMPTY_CANDIDATE,processingBps:289,feeTaxBps:1900,fixedFeeMinor:0,reserveBasis:"gross",
+    reserveBps:0,saleCurrency:"CLP",feeCurrency:"CLP",reserveCurrency:"CLP",settlementCurrency:"USD"};
+  assert.throws(()=>estimateQuote(1000000,query),{code:"QUOTE_CURRENCY_MISMATCH_OR_UNKNOWN"});
+  assert.throws(()=>estimateQuote(1000000,{...query,settlementCurrency:null}),{code:"QUOTE_CURRENCY_MISMATCH_OR_UNKNOWN"});
+});
+test("second capable recurring provider cannot silently take over an existing subscription",async()=>{
+  const f=setup({bank:{recurring:true}});
+  await f.create({billing:"recurring",subscriptionId:"sim_sub",cycleId:"sim_first"});
+  assert.equal((await f.router.offers(DEFAULT.id,DEFAULT.buyerId)).length,2);
+  await f.checkout();
+  await f.create({id:"sim_second",billing:"recurring",subscriptionId:"sim_sub",cycleId:"sim_second"});
+  assert.deepEqual((await f.router.offers("sim_second",DEFAULT.buyerId)).map(x=>x.providerId),["mock-card"]);
+  await rejects(f.checkout("mock-bank","bank_transfer","sim_second"),"SUBSCRIPTION_PROVIDER_LOCKED");
 });
