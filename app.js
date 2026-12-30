@@ -391,7 +391,7 @@ function showProfileLoginNotice(){
   notice.className="subscription-confirm-card";
   notice.style.cssText="position:fixed;inset:0;margin:auto;width:min(calc(100vw - 32px),420px);max-width:100%;height:max-content;text-align:center;box-sizing:border-box;";
   notice.setAttribute("aria-labelledby","five30-profile-login-heading");
-  notice.innerHTML='<h2 id="five30-profile-login-heading">Primero debes registrarte o ingresar.</h2><form method="dialog"><button type="submit" class="action-btn action-primary" autofocus>Aceptar</button></form>';
+  notice.innerHTML='<h2 id="five30-profile-login-heading">Primero debes ingresar a Five30.</h2><form method="dialog"><button type="submit" class="action-btn action-primary" autofocus>Aceptar</button></form>';
   notice.addEventListener("close",()=>{notice.remove();if(previousFocus?.isConnected)previousFocus.focus();},{once:true});
   document.body.appendChild(notice);
   notice.showModal();
