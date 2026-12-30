@@ -238,6 +238,7 @@ export class SandboxPaymentRouter {
       requireThat(remoteId(event.chargeRef),"CHARGE_REFERENCE_REQUIRED");
       const chargeKey=key(providerId,event.chargeRef);
       if(event.type==="capture_succeeded") {
+        requireThat(event.feeCurrency===order.currency && event.reserveCurrency===order.currency,"ACCOUNTING_CURRENCY_MISMATCH");
         const split=splitGross(order.amountMinor,event.providerFeeMinor,event.reserveMinor);
         if(attempt.status==="paid") {
           // Same charge with a different event ID is still one capture.
@@ -260,6 +261,7 @@ export class SandboxPaymentRouter {
         && order.activeAttemptId===attempt.id, "PAYMENT_NOT_CONFIRMED");
       requireThat(!order.reviewRequired,"ORDER_REVIEW_REQUIRED");
       const ledger=order.accounting;
+      requireThat(event.settlementCurrency===order.currency,"SETTLEMENT_CURRENCY_MISMATCH");
       if(event.type==="settlement") {
         requireThat(isSafeMoney(event.settlementMinor) &&
           event.settlementMinor===ledger.expectedInitialSettlementMinor,"SETTLEMENT_AMOUNT_MISMATCH");
