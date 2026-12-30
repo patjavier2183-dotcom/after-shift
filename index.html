@@ -7,6 +7,7 @@
 <title>Five30 (5:30) — YOUR WAY.</title>
 <link rel="stylesheet" href="style.css?v=five30-layout-v7">
 <link rel="stylesheet" href="five30-approved-cover.css?v=20261010-lang-fix-2">
+<style>#creators[hidden]{display:none!important}</style>
 </head>
 <body>
 
@@ -143,7 +144,7 @@
       </details>
     </section>
   </section>
-  <section class="section creator-section" id="creators">
+  <section class="section creator-section" id="creators" hidden>
     <div class="section-head"><h2>Creadores destacados</h2><button class="text-btn see-all" id="allBtn" type="button">Ver todos <span aria-hidden="true">→</span></button></div>
     <div class="grid" id="creatorGrid" aria-live="polite"></div>
     <p class="demo-note">Las fotografías de ejemplo no representan perfiles verificados. Los perfiles reales se muestran con sus datos registrados.</p>
@@ -184,4 +185,37 @@
 <script src="vip-posts.js?v=20261010-five30-brand"></script>
 <script src="i18n.js?v=20261010-lang-fix-1"></script>
 <script src="five30-approved-cover.js?v=20261010-lang-fix-1"></script>
+<script>
+/* Public landing: keep the approved cover and avoid showing unverified/demo
+   cards before sign-in. This is visual navigation, not a server access policy. */
+(function(){
+  const section=document.getElementById("creators");
+  const coverSearch=document.getElementById("approvedSearchPanel");
+  if(!section)return;
+  let sessionRevision=0;
+  function setDirectoryVisible(allowed){
+    section.hidden=!allowed;
+    if(!allowed&&coverSearch)coverSearch.hidden=true;
+  }
+  setDirectoryVisible(false);
+  document.addEventListener("click",function(event){
+    if(!section.hidden)return;
+    const control=event.target.closest?.('[data-cover-action="explore"],[data-cover-action="creators"],[data-cover-action="search"],[data-cover-action="search-go"],a[href="#creators"],#exploreBtn,#navExplore');
+    if(!control)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(typeof window.Five30Auth?.openLogin==="function")window.Five30Auth.openLogin();
+    else document.getElementById("loginBtn")?.click();
+  },true);
+  if(typeof supabaseClient==="undefined")return;
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
+    sessionRevision++;
+    setDirectoryVisible(Boolean(session?.user));
+  });
+  const initialRevision=sessionRevision;
+  supabaseClient.auth.getUser().then(({data,error})=>{
+    if(sessionRevision===initialRevision)setDirectoryVisible(!error&&Boolean(data?.user));
+  }).catch(()=>{if(sessionRevision===initialRevision)setDirectoryVisible(false);});
+})();
+</script>
 </body></html>
