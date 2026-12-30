@@ -1,0 +1,110 @@
+{
+  "passed": 26,
+  "total": 26,
+  "cases": [
+    {
+      "name": "pending content stays private, even for owner and subscriber",
+      "passed": true
+    },
+    {
+      "name": "visitor denied after valid approval, no object path/URL",
+      "passed": true
+    },
+    {
+      "name": "approved viewer with adult verification and entitlement can access synthetic content, no-store",
+      "passed": true
+    },
+    {
+      "name": "ordinary authenticated user without entitlement denied",
+      "passed": true
+    },
+    {
+      "name": "forged request actor, age and entitlement ignored",
+      "passed": true
+    },
+    {
+      "name": "self-declared or expired viewer age denied",
+      "passed": true
+    },
+    {
+      "name": "unverified creator cannot be approved",
+      "passed": true
+    },
+    {
+      "name": "participant without identity evidence blocks approval",
+      "passed": true
+    },
+    {
+      "name": "minor participant blocks approval",
+      "passed": true
+    },
+    {
+      "name": "document, live face and match are all required",
+      "passed": true
+    },
+    {
+      "name": "consent missing, stale or digest mismatch blocks approval",
+      "passed": true
+    },
+    {
+      "name": "all depicted people must be manually reconciled",
+      "passed": true
+    },
+    {
+      "name": "empty or duplicate manifest is rejected",
+      "passed": true
+    },
+    {
+      "name": "creator and participant cannot approve their own content",
+      "passed": true
+    },
+    {
+      "name": "review without MFA or nonmoderator denied, forged reviewer role ignored",
+      "passed": true
+    },
+    {
+      "name": "consent revocation immediately denies owner and viewer; audit retained",
+      "passed": true
+    },
+    {
+      "name": "unauthorized consent withdrawal denied",
+      "passed": true
+    },
+    {
+      "name": "high-risk anonymous report quarantines media and hides existence",
+      "passed": true
+    },
+    {
+      "name": "ordinary report is auditable without automatic publication change",
+      "passed": true
+    },
+    {
+      "name": "owner withdrawal immediately disables access, repeat idempotent",
+      "passed": true
+    },
+    {
+      "name": "moderator withdrawal succeeds with MFA; no MFA denied",
+      "passed": true
+    },
+    {
+      "name": "expired verification or revoked identity closes previously approved content",
+      "passed": true
+    },
+    {
+      "name": "entitlement expiry denies access despite valid identity and review",
+      "passed": true
+    },
+    {
+      "name": "changed content version or asset digest is not carried over from approved review",
+      "passed": true
+    },
+    {
+      "name": "calendar age cutoff valid and malformed dates fail closed",
+      "passed": true
+    },
+    {
+      "name": "production evidence and sandbox evidence cannot be mixed",
+      "passed": true
+    }
+  ]
+}
