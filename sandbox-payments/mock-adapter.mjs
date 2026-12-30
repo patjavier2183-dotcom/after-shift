@@ -62,6 +62,7 @@ export function createMockAdapter({id, signingKey, currencies, methods, recurrin
       const {input,sessionRef}=session;
       return {eventId:"event-"+type+"-"+attemptId, type, orderId:input.orderId,attemptId,
         amountMinor:input.amountMinor,currency:input.currency,sessionRef,
+        feeCurrency:input.currency,reserveCurrency:input.currency,settlementCurrency:input.currency,
         chargeRef:id+"-charge-"+attemptId,...overrides};
     }
   };
