@@ -1,0 +1,98 @@
+{
+  "passed": 23,
+  "total": 23,
+  "results": [
+    {
+      "name": "denies missing adult-only declaration and consent, no records",
+      "passed": true
+    },
+    {
+      "name": "refuses real addresses, only synthetic @example.test",
+      "passed": true
+    },
+    {
+      "name": "one signup, one confirmation token, no response identity",
+      "passed": true
+    },
+    {
+      "name": "duplicate normalized emails idempotent, no extra token or mail",
+      "passed": true
+    },
+    {
+      "name": "lookup uses keyed fingerprint and encrypted email non-deterministic",
+      "passed": true
+    },
+    {
+      "name": "unconfirmed address cannot issue referral code or count conversion",
+      "passed": true
+    },
+    {
+      "name": "confirmation token consumed once, expired or fake tokens denied",
+      "passed": true
+    },
+    {
+      "name": "confirmed referrer codes cryptographically opaque and distinct",
+      "passed": true
+    },
+    {
+      "name": "referral code unavailable to visitor, body-forged session ignored",
+      "passed": true
+    },
+    {
+      "name": "valid referral attributed only on confirmation",
+      "passed": true
+    },
+    {
+      "name": "rejects nonexistent malformed referral and raw identity spoofing",
+      "passed": true
+    },
+    {
+      "name": "rejects self-referral",
+      "passed": true
+    },
+    {
+      "name": "first attribution immutable even if duplicate changes referral or campaign",
+      "passed": true
+    },
+    {
+      "name": "campaign is enumerated; arbitrary identifiers not stored",
+      "passed": true
+    },
+    {
+      "name": "opt-out removes contact, disables code and prevents reenrollment by duplicate signup",
+      "passed": true
+    },
+    {
+      "name": "pending opt-out removes token and prevents confirmation",
+      "passed": true
+    },
+    {
+      "name": "deletion removes row, lookup, referral and personal reference in attributed rows",
+      "passed": true
+    },
+    {
+      "name": "delete pending removes all token/outbox and lookup records",
+      "passed": true
+    },
+    {
+      "name": "metrics restricted to MFA aggregate role, no body-forged staff access",
+      "passed": true
+    },
+    {
+      "name": "metrics show aggregate confirmed counts and suppress small campaigns without PII",
+      "passed": true
+    },
+    {
+      "name": "opt-out and deletion exclude rows from current counts",
+      "passed": true
+    },
+    {
+      "name": "no rewards, money, launch promise, real content or payment endpoints",
+      "passed": true
+    },
+    {
+      "name": "cryptographic adapters reject short or shared keys",
+      "passed": true
+    }
+  ]
+}
